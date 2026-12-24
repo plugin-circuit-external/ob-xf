@@ -22,9 +22,11 @@ set(FACTORY "${ROOT}/assets/installer/Surge Synth Team/OB-Xf")
 set(BUNDLE "${CMAKE_BINARY_DIR}/ob-xf.wclap")
 
 file(GLOB THEME "${ROOT}/assets/binary/VectorTheme/*")
+# Trek.ttf has no author or licence, so it can't be in the bundle: Jersey 20 takes its place in the MIDI learn popup
+configure_file("${ROOT}/assets/binary/Jersey20.ttf" "${CMAKE_BINARY_DIR}/fonts/Trek.ttf" COPYONLY)
 circuit_forge_binary_data(BINARY_DATA BinaryData
     "${ROOT}/assets/binary/icon.svg" "${ROOT}/assets/binary/icon-links.svg" "${ROOT}/assets/binary/logo.svg"
-    "${ROOT}/assets/binary/Jersey20.ttf" "${ROOT}/assets/binary/Trek.ttf" ${THEME})
+    "${ROOT}/assets/binary/Jersey20.ttf" "${CMAKE_BINARY_DIR}/fonts/Trek.ttf" ${THEME})
 
 add_library(obxf_processor OBJECT
     "${SRC}/ObxfProcessor.cpp" "${SRC}/Utils.cpp" "${SRC}/state/StateManager.cpp" "${SRC}/state/ObxdImporter.cpp"

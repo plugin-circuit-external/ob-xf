@@ -1,0 +1,25 @@
+title = "OB-Xf"
+description = "Virtual analog synthesizer"
+authors = ["Vadim Filatov", "Surge Synth Team"]
+license = "GPL-3.0-or-later"
+
+[upstream]
+repository = "https://github.com/surge-synthesizer/OB-Xf"
+commit = "eb037a75371308b222d24e18abc520bbdf03fee6"
+changes = "Built for WebAssembly, with the editor as a separate web module, and Jersey 20 in place of a font of unknown origin."
+
+[[component]]
+name = "strnatcmp"
+license = "Zlib"
+url = "https://github.com/sourcefrog/natsort"
+paths = ["libs/sst/sst-plugininfra/libs/strnatcmp"]
+notice = ["libs/sst/sst-plugininfra/libs/strnatcmp/sst/plugininfra/strnatcmp.h"]
+
+[[component]]
+name = "Jersey 20"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/scfried/soft-type-jersey"
+copyright = ["Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)"]
+paths = ["assets/binary/Jersey20.ttf"]
+notice = ["kit:licenses/fonts/OFL-1.1.txt"]
