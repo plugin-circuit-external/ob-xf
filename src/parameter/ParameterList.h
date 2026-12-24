@@ -102,13 +102,28 @@ inline pmd tristateLFOTo()
 static constexpr int obxf_version_1_1 = 2;
 
 // clang-format off
-static const std::vector<ParameterInfo> ParameterList{
-    // <-- MASTER -->
+// Built once at startup, one small function per group: as a single function (every entry a few temporaries to clean up)
+// it takes a WebAssembly host 13 GB to compile
+#if defined(__clang__)
+#define OBXF_PARAMETER_GROUP [[clang::minsize, clang::noinline]] inline std::vector<ParameterInfo>
+#else
+#define OBXF_PARAMETER_GROUP inline std::vector<ParameterInfo>
+#endif
+
+// <-- MASTER -->
+OBXF_PARAMETER_GROUP parametersMaster()
+{
+    return {
     {ID::Volume,    pmd().asFloat().withName(Name::Volume)   .withRange(0.f, 1.f).asPercent().withDefault(0.5f).withDecimalPlaces(1).withID(1008).withGroupName("Master")},
     {ID::Transpose, pmd().asFloat().withName(Name::Transpose).asSemitoneRange(-24.f, 24.f).withDecimalPlaces(0).withID(2112).withGroupName("Master")},
     {ID::Tune,      pmd().asFloat().withName(Name::Tune)     .withRange(-100.f, 100.f).withLinearScaleFormatting("cents").withDecimalPlaces(1).withID(5150).withGroupName("Master")},
+    };
+}
 
-    // <-- GLOBAL -->
+// <-- GLOBAL -->
+OBXF_PARAMETER_GROUP parametersGlobal()
+{
+    return {
     {ID::Polyphony, pmd().asInt().withLinearScaleFormatting("Voices").withName(Name::Polyphony).withRange(1, MAX_VOICES).withDefault(8).withFeature((uint64_t)IS_VOICE).withID(8675309).withGroupName("Global")},
     {ID::HQMode,    pmd().asOnOffBool().withName(Name::HQMode).withID(90210).withGroupName("Global")},
 
@@ -123,8 +138,13 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::NotePriority,  pmd().asInt().withName(Name::NotePriority).withFeature((uint64_t)IS_VOICE).withRange(0, 2).withID(153251).withGroupName("Global")
                              .withUnorderedMapFormatting({{0, "Last"}, {1, "Low"}, {2, "High"}})},
     {ID::VoiceReassign, pmd().asOnOffBool().withName(Name::VoiceReassign).withDefault(0.f).withFeature((uint64_t)IS_VOICE).withID(624642575).withGroupName("Global"), obxf_version_1_1},
+    };
+}
 
-    // <-- OSCILLATORS -->
+// <-- OSCILLATORS -->
+OBXF_PARAMETER_GROUP parametersOscillators()
+{
+    return {
     {ID::Osc1Pitch,     pmd().asFloat().withName(Name::Osc1Pitch).asSemitoneRange(-24.f, 24.f).withDecimalPlaces(2).withFeature((uint64_t)IS_OSCS).withID(12352).withGroupName("Oscillators")},
     {ID::Osc2Detune,    pmd().asFloat().withName(Name::Osc2Detune).withRange(0.f, 1.f).withOBXFLogScale(0.1f, 60.f, 0.001f, "cents").withDecimalPlaces(1).withFeature((uint64_t)IS_OSCS).withID(1345443).withGroupName("Oscillators")},
     {ID::Osc2Pitch,     pmd().asFloat().withName(Name::Osc2Pitch).asSemitoneRange(-24.f, 24.f).withDecimalPlaces(2).withFeature((uint64_t)IS_OSCS).withID(124).withGroupName("Oscillators")},
@@ -152,16 +172,26 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::OscCrossmod,   pmd().asFloat().withName(Name::OscCrossmod).withRange(0.f, 1.f).asPercent().withDecimalPlaces(1).withFeature((uint64_t)IS_OSCS).withID(298647).withGroupName("Oscillators")},
     {ID::OscSync,       pmd().asOnOffBool().withName(Name::OscSync).withFeature((uint64_t)IS_OSCS).withID(28778979).withGroupName("Oscillators")},
     {ID::OscBrightness, pmd().asFloat().withName(Name::OscBrightness).withRange(0.f, 1.f).asPercent().withDefault(1.f).withDecimalPlaces(1).withFeature((uint64_t)IS_OSCS).withID(255779).withGroupName("Oscillators")},
+    };
+}
 
-    // <-- MIXER -->
+// <-- MIXER -->
+OBXF_PARAMETER_GROUP parametersMixer()
+{
+    return {
     {ID::Osc1Vol,    pmd().asCubicDecibelAttenuation().withName(Name::Osc1Vol).withDefault(1.f).withDecimalPlaces(1).withFeature((uint64_t)IS_MIXER).withID(465630).withGroupName("Mixer")},
     {ID::Osc2Vol,    pmd().asCubicDecibelAttenuation().withName(Name::Osc2Vol).withDefault(0.f).withDecimalPlaces(1).withFeature((uint64_t)IS_MIXER).withID(35461).withGroupName("Mixer")},
     {ID::RingModVol, pmd().asCubicDecibelAttenuation().withName(Name::RingModVol).withDefault(0.f).withDecimalPlaces(1).withFeature((uint64_t)IS_MIXER).withID(378662).withGroupName("Mixer")},
     {ID::NoiseVol,   pmd().asCubicDecibelAttenuation().withName(Name::NoiseVol).withDefault(0.f).withDecimalPlaces(1).withFeature((uint64_t)IS_MIXER).withID(76833).withGroupName("Mixer")},
     {ID::NoiseColor, pmd().asInt().withName(Name::NoiseColor).withRange(0, 2).withFeature((uint64_t)IS_MIXER).withID(667834).withGroupName("Mixer")
                           .withUnorderedMapFormatting({{0, "White"}, {1, "Pink"}, {2, "Red"}})},
+    };
+}
 
-    // <-- CONTROL -->
+// <-- CONTROL -->
+OBXF_PARAMETER_GROUP parametersControl()
+{
+    return {
     {ID::BendUpRange,   pmd().asInt().withName(Name::BendUpRange).withRange(0, MAX_BEND_RANGE).withDefault(2).withID(3121235).withGroupName("Control").withLinearScaleFormatting("Semitones")},
     {ID::BendDownRange, pmd().asInt().withName(Name::BendDownRange).withRange(0, MAX_BEND_RANGE).withDefault(2).withID(9800936).withGroupName("Control").withLinearScaleFormatting("Semitones")},
     {ID::BendOsc2Only,  pmd().asOnOffBool().withName(Name::BendOsc2Only).withFeature((uint64_t)IS_OSCS).withID(979737).withGroupName("Control")},
@@ -169,9 +199,13 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::VibratoWave,   pmd().asBool().withName(Name::VibratoWave).withFeature((uint64_t)IS_LFOS).withID(938).withGroupName("Control").withUnorderedMapFormatting({{0, "Sine"}, {1, "Square"}})},
     {ID::VibratoRate,   pmd().asFloat().withName(Name::VibratoRate).withRange(0.f, 1.f)
                              .withLinearScaleFormatting("Hz", 10.f, 2.f).withDefault(0.3f).withDecimalPlaces(2).withFeature((uint64_t)IS_LFOS).withID(13239).withGroupName("Control")},
+    };
+}
 
-    // <-- FILTER -->
-
+// <-- FILTER -->
+OBXF_PARAMETER_GROUP parametersFilter()
+{
+    return {
     {ID::FilterCutoff,    pmd().asFloat().withName(Name::FilterCutoff).withRange(-45.f, 75.f)
         .withATwoToTheBFormatting(440.f, 1.f / 12.f, "Hz").withDisplayRescalingAbove(1000.f, 0.001f, "kHz").withDefault(75.f).withDecimalPlaces(1).withFeature((uint64_t)IS_FILTER).withID(4341).withGroupName("Filter")},
     {ID::FilterResonance, pmd().asFloat().withName(Name::FilterResonance).withRange(0.f, 1.f).asPercent().withDecimalPlaces(1).withFeature((uint64_t)IS_FILTER).withID(44562).withGroupName("Filter")},
@@ -192,8 +226,13 @@ static const std::vector<ParameterInfo> ParameterList{
                                                                 { 8, "BP2"    }, { 9, "N2"    }, {10, "PH3"    }, {11, "HP2+LP1"},
                                                                 {12, "HP3+LP1"}, {13, "N2+LP1"}, {14, "PH3+LP1"},
                                                              })},
+    };
+}
 
-    // <-- LFO 1 -->
+// <-- LFO 1 -->
+OBXF_PARAMETER_GROUP parametersLfo1()
+{
+    return {
     {ID::LFO1TempoSync,  pmd().asOnOffBool().withName(Name::LFO1TempoSync).withFeature((uint64_t)IS_LFOS).withID(9948).withGroupName("LFO 1")},
 
     {ID::LFO1Rate,       pmd().withName(Name::LFO1Rate).withRange(0.f, 1.f).temposyncable(true)
@@ -214,8 +253,13 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::LFO1ToOsc1PW, tristateLFOTo().withName(Name::LFO1ToOsc1PW).withFeature((uint64_t)IS_LFOS).withID(768759).withGroupName("LFO 1")},
     {ID::LFO1ToOsc2PW, tristateLFOTo().withName(Name::LFO1ToOsc2PW).withFeature((uint64_t)IS_LFOS).withID(67860).withGroupName("LFO 1")},
     {ID::LFO1ToVolume, tristateLFOTo().withName(Name::LFO1ToVolume).withFeature((uint64_t)IS_LFOS).withID(667761).withGroupName("LFO 1")},
+    };
+}
 
-    // <-- LFO 2 -->
+// <-- LFO 2 -->
+OBXF_PARAMETER_GROUP parametersLfo2()
+{
+    return {
     {ID::LFO2TempoSync,  pmd().asOnOffBool().withName(Name::LFO2TempoSync).withFeature((uint64_t)IS_LFOS).withID(7245678).withGroupName("LFO 2")},
 
     {ID::LFO2Rate,       pmd().withName(Name::LFO2Rate).withRange(0.f, 1.f).temposyncable(true)
@@ -236,8 +280,13 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::LFO2ToOsc1PW, tristateLFOTo().withName(Name::LFO2ToOsc1PW).withFeature((uint64_t)IS_LFOS).withID(51034956).withGroupName("LFO 2")},
     {ID::LFO2ToOsc2PW, tristateLFOTo().withName(Name::LFO2ToOsc2PW).withFeature((uint64_t)IS_LFOS).withID(1058774325).withGroupName("LFO 2")},
     {ID::LFO2ToVolume, tristateLFOTo().withName(Name::LFO2ToVolume).withFeature((uint64_t)IS_LFOS).withID(984477567).withGroupName("LFO 2")},
+    };
+}
 
-    // <-- FILTER ENVELOPE -->
+// <-- FILTER ENVELOPE -->
+OBXF_PARAMETER_GROUP parametersFilterEnvelope()
+{
+    return {
     {ID::FilterEnvAttack,  pmd().asFloat().withName(Name::FilterEnvAttack).withRange(0.f, 1.f).withOBXFLogScale(1.f, 60000.f, 900.f, "ms").withDisplayRescalingAbove(1000.f, 0.001f, "s").withFeature((uint64_t)IS_FEG).withID(33563).withGroupName("Filter Envelope")},
     {ID::FilterEnvDecay,   pmd().asFloat().withName(Name::FilterEnvDecay).withRange(0.f, 1.f).withOBXFLogScale(1.f, 60000.f, 900.f, "ms").withDisplayRescalingAbove(1000.f, 0.001f, "s").withFeature((uint64_t)IS_FEG).withID(62344).withGroupName("Filter Envelope")},
     {ID::FilterEnvSustain, pmd().asFloat().withName(Name::FilterEnvSustain).withRange(0.f, 1.f).asPercent().withDefault(1.f).withDecimalPlaces(1).withFeature((uint64_t)IS_FEG).withID(129965).withGroupName("Filter Envelope")},
@@ -247,8 +296,13 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::VelToFilterEnv,       pmd().asFloat().withName(Name::VelToFilterEnv).withRange(0.f, 1.f).asPercent().withDecimalPlaces(1).withFeature((uint64_t)IS_FEG).withID(232347).withGroupName("Filter Envelope")},
 
     {ID::FilterEnvInvert, pmd().asOnOffBool().withName(Name::FilterEnvInvert).withFeature((uint64_t)IS_FEG).withID(2262).withGroupName("Filter Envelope")},
+    };
+}
 
-    // <-- AMPLIFIER ENVELOPE -->
+// <-- AMPLIFIER ENVELOPE -->
+OBXF_PARAMETER_GROUP parametersAmplifierEnvelope()
+{
+    return {
     {ID::AmpEnvAttack,  pmd().asFloat().withName(Name::AmpEnvAttack).withRange(0.f, 1.f).withOBXFLogScale(4.f, 60000.f, 900.f, "ms").withDisplayRescalingAbove(1000.f, 0.001f, "s").withFeature((uint64_t)IS_AEG).withID(678968).withGroupName("Amplifier Envelope")},
     {ID::AmpEnvDecay,   pmd().asFloat().withName(Name::AmpEnvDecay).withRange(0.f, 1.f).withOBXFLogScale(4.f, 60000.f, 900.f, "ms").withDisplayRescalingAbove(1000.f, 0.001f, "s").withFeature((uint64_t)IS_AEG).withID(9878769).withGroupName("Amplifier Envelope")},
     {ID::AmpEnvSustain, pmd().asFloat().withName(Name::AmpEnvSustain).withRange(0.f, 1.f).asPercent().withDefault(1.f).withDecimalPlaces(1).withFeature((uint64_t)IS_AEG).withID(23470).withGroupName("Amplifier Envelope")},
@@ -256,8 +310,13 @@ static const std::vector<ParameterInfo> ParameterList{
 
     {ID::AmpEnvAttackCurve, pmd().asFloat().withName(Name::AmpEnvAttackCurve).withRange(0.f, 1.f).asPercent().withDecimalPlaces(1).withFeature((uint64_t)IS_AEG).withID(918546732).withGroupName("Amplifier Envelope")},
     {ID::VelToAmpEnv,       pmd().asFloat().withName(Name::VelToAmpEnv).withRange(0.f, 1.f).asPercent().withDecimalPlaces(1).withFeature((uint64_t)IS_AEG).withID(79872).withGroupName("Amplifier Envelope")},
+    };
+}
 
-    // <-- VOICE VARIATION -->
+// <-- VOICE VARIATION -->
+OBXF_PARAMETER_GROUP parametersVoiceVariation()
+{
+    return {
     {ID::PortamentoSlop, pmd().asFloat().withName(Name::PortamentoSlop).withRange(0.f, 1.f).asPercent().withDefault(0.25f).withDecimalPlaces(1).withFeature((uint64_t)IS_VOICE).withID(8773).withGroupName("Voice Variation")},
     {ID::FilterSlop,     pmd().asFloat().withName(Name::FilterSlop).withRange(0.f, 1.f).asPercent().withDefault(0.25f).withDecimalPlaces(1).withFeature((uint64_t)IS_VOICE).withID(7664).withGroupName("Voice Variation")},
     {ID::EnvelopeSlop,   pmd().asFloat().withName(Name::EnvelopeSlop).withRange(0.f, 1.f).asPercent().withDefault(0.25f).withDecimalPlaces(1).withFeature((uint64_t)IS_VOICE).withID(55455).withGroupName("Voice Variation")},
@@ -271,7 +330,28 @@ static const std::vector<ParameterInfo> ParameterList{
     {ID::PanVoice6, customPan().withName(Name::PanVoice6).withID(435382).withGroupName("Voice Variation")},
     {ID::PanVoice7, customPan().withName(Name::PanVoice7).withID(123321283).withGroupName("Voice Variation")},
     {ID::PanVoice8, customPan().withName(Name::PanVoice8).withID(63584).withGroupName("Voice Variation")},
-};
+    };
+}
+
+#undef OBXF_PARAMETER_GROUP
 // clang-format on
+
+inline std::vector<ParameterInfo> makeParameterList()
+{
+    std::vector<ParameterInfo> list;
+
+    for (auto *group : {parametersMaster, parametersGlobal, parametersOscillators,
+                        parametersMixer, parametersControl, parametersFilter,
+                        parametersLfo1, parametersLfo2, parametersFilterEnvelope,
+                        parametersAmplifierEnvelope, parametersVoiceVariation})
+    {
+        for (const auto &parameter : group())
+            list.push_back(parameter);
+    }
+
+    return list;
+}
+
+inline const std::vector<ParameterInfo> ParameterList{makeParameterList()};
 
 #endif // OBXF_SRC_PARAMETER_PARAMETERLIST_H

@@ -58,6 +58,11 @@ class ObxfAudioProcessor final
 
     void releaseResources() override;
 
+#if OBXF_WCLAP
+    // the host's reset: no voice sounds on
+    void reset() override { synth.resetVoices(); }
+#endif
+
     void processBlock(juce::AudioBuffer<float> &, juce::MidiBuffer &) override;
 
     juce::AudioProcessorEditor *createEditor() override;

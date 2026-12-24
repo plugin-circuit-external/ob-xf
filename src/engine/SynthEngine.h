@@ -152,6 +152,17 @@ class SynthEngine
         ForEachVoice(ResetEnvelope());
     }
 
+#if OBXF_WCLAP
+    // allNotesOff releases channel 0 only: MPE voices on other channels would stay gated
+    void resetVoices()
+    {
+        sustainOff();
+        allSoundOff();
+        ForEachVoice(NoteOff(0.f));
+        ForEachVoice(ResetEnvelope());
+    }
+#endif
+
     void sustainOn() { synth.sustainOn(); }
 
     void sustainOff() { synth.sustainOff(); }
