@@ -146,15 +146,17 @@ inline float xdInvLogsc(float y, float lo, float hi, float rolloff = 19.f)
     return juce::jlimit(0.f, 1.f, std::log(t) / std::log(rolloff + 1.f));
 }
 
+float finiteOr(float value, float fallback) { return std::isfinite(value) ? value : fallback; }
+
 // Read attribute Val_<k>, falling back to bare <k> for the legacy schema.
 float readObxdAttribute(const juce::XmlElement &e, int k, float fallback = 0.f)
 {
     const auto vKey = "Val_" + juce::String(k);
     if (e.hasAttribute(vKey))
-        return static_cast<float>(e.getDoubleAttribute(vKey, fallback));
+        return finiteOr(static_cast<float>(e.getDoubleAttribute(vKey, fallback)), fallback);
     const auto bareKey = juce::String(k);
     if (e.hasAttribute(bareKey))
-        return static_cast<float>(e.getDoubleAttribute(bareKey, fallback));
+        return finiteOr(static_cast<float>(e.getDoubleAttribute(bareKey, fallback)), fallback);
     return fallback;
 }
 

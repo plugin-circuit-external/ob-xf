@@ -23,6 +23,7 @@
 #include <array>
 #include <atomic>
 #include <bit>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <string>
@@ -652,7 +653,8 @@ struct VoiceMatrix
                     matrixSourceFromString(rowEl->getStringAttribute("source").toStdString());
                 rows[idx].target =
                     matrixTargetFromString(rowEl->getStringAttribute("target").toStdString());
-                rows[idx].depth = static_cast<float>(rowEl->getDoubleAttribute("depth", 0.0));
+                const auto depth = static_cast<float>(rowEl->getDoubleAttribute("depth", 0.0));
+                rows[idx].depth = std::isfinite(depth) ? std::clamp(depth, -1.f, 1.f) : 0.f;
             }
         }
     }

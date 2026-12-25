@@ -20,6 +20,8 @@
 #include "ObxdImporter.h"
 #include "ObxfProcessor.h"
 
+#include <cmath>
+
 template <typename T> juce::String S(const T &text) { return juce::String(text); }
 
 StateManager::~StateManager() = default;
@@ -160,7 +162,9 @@ void StateManager::populateProgramFromXml(Program &program, const juce::XmlEleme
             }
         }
 
-        program.values[paramId] = value;
+        // A damaged state can contain any number, and an infinite one would silence the synth
+        program.values[paramId] = std::isfinite(value) ? juce::jlimit(0.f, 1.f, value)
+                                                       : program.values[paramId].load();
     }
 
     // handle parameter locks
