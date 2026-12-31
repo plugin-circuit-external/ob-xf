@@ -23,7 +23,6 @@
 #include "AdsrEnvelope.h"
 #include "Lfo.h"
 #include "Filter.h"
-#include "Decimator.h"
 #include "Tuning.h"
 #include "VoiceMatrix.h"
 

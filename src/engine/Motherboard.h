@@ -26,6 +26,7 @@
 #include "SynthEngine.h"
 #include "AdsrEnvelopeQuad.h"
 #include "GroupRows.h"
+#include "HalfBandDecimator.h"
 #include "VoiceControlQuad.h"
 #include "OscillatorQuad.h"
 #include "VoiceFinishQuad.h"
@@ -36,7 +37,7 @@
 class Motherboard
 {
   private:
-    Decimator17 left, right;
+    obxf::Decimator left, right;
 
     VoiceQueue voiceQueue;
     int lastAllocatedIdx{-1};
@@ -755,8 +756,8 @@ class Motherboard
 
         oversample = over;
 
-        left.resetDecimator();
-        right.resetDecimator();
+        left.clear();
+        right.clear();
     }
 
     /*
@@ -904,8 +905,8 @@ class Motherboard
 
             if (oversample)
             {
-                vl = left.decimate(vl, mixL[t * 2 + 1]);
-                vr = right.decimate(vr, mixR[t * 2 + 1]);
+                vl = left.process(vl, mixL[t * 2 + 1]);
+                vr = right.process(vr, mixR[t * 2 + 1]);
             }
 
             outL[t] = vl * volume;
